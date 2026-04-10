@@ -15,6 +15,9 @@ This project is a Django REST API that classifies a given name by gender using t
 * Input validation and error handling
 * Edge case handling for unknown names
 * CORS enabled for public access
+* Caching for performance
+* Rate limiting for abuse protection
+
 
 ---
 
@@ -23,7 +26,7 @@ This project is a Django REST API that classifies a given name by gender using t
 Base URL:
 
 ```
-https://your-api-url.com/api/classify?name=John
+https://your-api-url.com/
 ```
 
 ---
@@ -102,6 +105,13 @@ GET /api/classify?name=<name>
 }
 ```
 
+### Rate Limit Exceeded (429)
+```json
+{
+  "detail": "Request was throttled. Expected available in 60 seconds."
+}
+```
+
 ---
 
 ## Processing Logic
@@ -110,7 +120,7 @@ GET /api/classify?name=<name>
 
   * `gender`
   * `probability`
-  * `count` → renamed to `sample_size`
+  * `count` -> renamed to `sample_size`
 
 * Computes:
 
@@ -122,6 +132,11 @@ is_confident = probability >= 0.7 AND sample_size >= 100
 
   * `processed_at` (UTC, ISO 8601 format)
 
+  ### Example
+  ```
+  2026-04-10T12:00:00Z
+  ```
+
 ---
 
 ## Setup Instructions
@@ -129,7 +144,7 @@ is_confident = probability >= 0.7 AND sample_size >= 100
 ### 1. Clone the repository
 
 ```
-git clone https://github.com/debazz4/gender-classifier-api.git
+git clone https://github.com/debazz4/genderize-api.git
 cd gender-classifier-api
 ```
 
@@ -164,6 +179,13 @@ Access-Control-Allow-Origin: *
 
 ---
 
+## Rate Limiting
+Prevents abuse and overload
+* Limits:
+```
+30 requests/min
+```
+
 ## Tech Stack
 
 * Django
@@ -186,6 +208,20 @@ This project satisfies:
 * Proper response structure
 
 ---
+
+## Project Structure
+project/
+│
+├── app/
+│   ├── views.py
+│   ├── serializers.py
+│   ├── throttles.py
+│
+├── core/
+│   ├── settings.py
+│   ├── urls.py
+│
+└── requirements.txt
 
 ## Author
 
